@@ -1,0 +1,36 @@
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.app-layout__main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.app-layout__overlay {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app-layout {
+    display: block;
+  }
+
+  .app-layout__main {
+    min-height: 100vh;
+  }
+
+  .app-layout__overlay {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: block;
+    background-color: rgb(0 0 0 / 48%);
+  }
+}

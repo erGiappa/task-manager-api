@@ -1,9 +1,10 @@
+import { AppLayout } from './components/layout/AppLayout'
+
 function App() {
   return (
-    <main>
-      <h1>Task Manager</h1>
+    <AppLayout title="Dashboard">
       <p>Frontend React inizializzato.</p>
-    </main>
+    </AppLayout>
   )
 }
 
