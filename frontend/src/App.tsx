@@ -2,14 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { AppLayout } from './components/layout/AppLayout'
 import { TaskForm } from './components/tasks/TaskForm'
 import { TaskEditDialog } from './components/tasks/TaskEditDialog'
+import { TaskDeleteDialog } from './components/tasks/TaskDeleteDialog'
 import { TaskList } from './components/tasks/TaskList'
-import { createTask, getTasks, updateTask } from './services/api/taskService'
+import {
+  createTask,
+  deleteTask,
+  getTasks,
+  updateTask,
+} from './services/api/taskService'
 import type { Task, TaskRequest } from './types/task'
 import { ThemeSelector } from './components/theme/ThemeSelector'
 
 function getTaskErrorMessage(
   error: unknown,
-  operation: 'load' | 'create' | 'update',
+  operation: 'load' | 'create' | 'update' | 'delete',
 ): string {
   if (!(error instanceof Error)) {
     return 'Si è verificato un problema inatteso. Riprova più tardi.'
@@ -22,21 +28,27 @@ function getTaskErrorMessage(
       return 'Non è stato possibile creare la task. Riprova più tardi.'
     case 'update':
       return 'Non è stato possibile aggiornare la task. Riprova più tardi.'
+    case 'delete':
+      return 'Non è stato possibile eliminare la task. Riprova più tardi.'
   }
 }
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [createError, setCreateError] = useState<string | null>(null)
   const [isUpdating, setIsUpdating] = useState(false)
   const [updateError, setUpdateError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const tasksRequestRef = useRef<Promise<Task[]> | null>(null)
   const isCreatingRef = useRef(false)
   const isUpdatingRef = useRef(false)
+  const isDeletingRef = useRef(false)
 
   useEffect(() => {
     let isActive = true
@@ -130,6 +142,35 @@ function App() {
     }
   }
 
+  function handleRequestDelete(task: Task) {
+    setDeleteError(null)
+    setTaskToDelete(task)
+  }
+
+  async function handleDeleteTask(): Promise<boolean> {
+    if (isDeletingRef.current || taskToDelete === null) {
+      return false
+    }
+
+    isDeletingRef.current = true
+
+    try {
+      setIsDeleting(true)
+      setDeleteError(null)
+      await deleteTask(taskToDelete.id)
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskToDelete.id),
+      )
+      return true
+    } catch (error: unknown) {
+      setDeleteError(getTaskErrorMessage(error, 'delete'))
+      return false
+    } finally {
+      isDeletingRef.current = false
+      setIsDeleting(false)
+    }
+  }
+
   return (
     <AppLayout title="Dashboard">
       <p>Frontend React inizializzato.</p>
@@ -146,6 +187,7 @@ function App() {
           setUpdateError(null)
           setSelectedTask(task)
         }}
+        onDelete={handleRequestDelete}
       />
       {selectedTask !== null && (
         <TaskEditDialog
@@ -155,6 +197,16 @@ function App() {
           errorMessage={updateError}
           onUpdate={handleUpdateTask}
           onClose={() => setSelectedTask(null)}
+        />
+      )}
+      {taskToDelete !== null && (
+        <TaskDeleteDialog
+          key={taskToDelete.id}
+          task={taskToDelete}
+          isDeleting={isDeleting}
+          errorMessage={deleteError}
+          onConfirm={handleDeleteTask}
+          onClose={() => setTaskToDelete(null)}
         />
       )}
       <section

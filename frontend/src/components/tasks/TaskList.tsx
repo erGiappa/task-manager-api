@@ -7,6 +7,7 @@ type TaskListProps = {
   isLoading: boolean
   errorMessage: string | null
   onEdit: (task: Task) => void
+  onDelete: (task: Task) => void
 }
 
 export function TaskList({
@@ -14,6 +15,7 @@ export function TaskList({
   isLoading,
   errorMessage,
   onEdit,
+  onDelete,
 }: TaskListProps) {
   const headingId = useId()
 
@@ -22,6 +24,7 @@ export function TaskList({
       className="task-list"
       aria-labelledby={headingId}
       aria-busy={isLoading}
+      tabIndex={-1}
     >
       <h2 id={headingId} className="task-list__heading">
         Le tue task
@@ -67,6 +70,14 @@ export function TaskList({
                   onClick={() => onEdit(task)}
                 >
                   Modifica
+                </button>
+                <button
+                  className="task-card__edit"
+                  type="button"
+                  aria-label={`Elimina task: ${task.title}`}
+                  onClick={() => onDelete(task)}
+                >
+                  Elimina
                 </button>
               </article>
             </li>
