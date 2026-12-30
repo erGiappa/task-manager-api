@@ -1,44 +1,19 @@
-import { useEffect, useId, useState } from 'react'
-import { getTasks } from '../../services/api/taskService'
+import { useId } from 'react'
 import type { Task } from '../../types/task'
 import './TaskList.css'
 
-export function TaskList() {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+type TaskListProps = {
+  tasks: Task[]
+  isLoading: boolean
+  errorMessage: string | null
+}
+
+export function TaskList({
+  tasks,
+  isLoading,
+  errorMessage,
+}: TaskListProps) {
   const headingId = useId()
-
-  useEffect(() => {
-    let isActive = true
-
-    async function loadTasks() {
-      try {
-        const loadedTasks = await getTasks()
-        if (isActive) {
-          setTasks(loadedTasks)
-        }
-      } catch (error: unknown) {
-        if (isActive) {
-          setErrorMessage(
-            error instanceof Error
-              ? 'Non è stato possibile caricare le task. Riprova più tardi.'
-              : 'Si è verificato un problema inatteso. Riprova più tardi.',
-          )
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    void loadTasks()
-
-    return () => {
-      isActive = false
-    }
-  }, [])
 
   return (
     <section
@@ -50,19 +25,22 @@ export function TaskList() {
         Le tue task
       </h2>
 
-      {isLoading ? (
+      {isLoading && (
         <p className="task-list__state" role="status" aria-live="polite">
           Caricamento delle task...
         </p>
-      ) : errorMessage !== null ? (
+      )}
+      {errorMessage !== null && (
         <p className="task-list__state task-list__state--error" role="alert">
           {errorMessage}
         </p>
-      ) : tasks.length === 0 ? (
+      )}
+      {!isLoading && errorMessage === null && tasks.length === 0 && (
         <p className="task-list__state" role="status">
           Non ci sono task da visualizzare.
         </p>
-      ) : (
+      )}
+      {tasks.length > 0 && (
         <ul className="task-list__items">
           {tasks.map((task) => (
             <li key={task.id} className="task-list__item">
