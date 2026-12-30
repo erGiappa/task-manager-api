@@ -6,12 +6,14 @@ type TaskListProps = {
   tasks: Task[]
   isLoading: boolean
   errorMessage: string | null
+  onEdit: (task: Task) => void
 }
 
 export function TaskList({
   tasks,
   isLoading,
   errorMessage,
+  onEdit,
 }: TaskListProps) {
   const headingId = useId()
 
@@ -58,6 +60,14 @@ export function TaskList({
                 >
                   {task.completed ? 'Completata' : 'Da completare'}
                 </span>
+                <button
+                  className="task-card__edit"
+                  type="button"
+                  aria-label={`Modifica task: ${task.title}`}
+                  onClick={() => onEdit(task)}
+                >
+                  Modifica
+                </button>
               </article>
             </li>
           ))}

@@ -1,32 +1,42 @@
 import { useEffect, useRef, useState } from 'react'
 import { AppLayout } from './components/layout/AppLayout'
 import { TaskForm } from './components/tasks/TaskForm'
+import { TaskEditDialog } from './components/tasks/TaskEditDialog'
 import { TaskList } from './components/tasks/TaskList'
-import { createTask, getTasks } from './services/api/taskService'
+import { createTask, getTasks, updateTask } from './services/api/taskService'
 import type { Task, TaskRequest } from './types/task'
 import { ThemeSelector } from './components/theme/ThemeSelector'
 
 function getTaskErrorMessage(
   error: unknown,
-  operation: 'load' | 'create',
+  operation: 'load' | 'create' | 'update',
 ): string {
   if (!(error instanceof Error)) {
     return 'Si è verificato un problema inatteso. Riprova più tardi.'
   }
 
-  return operation === 'load'
-    ? 'Non è stato possibile caricare le task. Riprova più tardi.'
-    : 'Non è stato possibile creare la task. Riprova più tardi.'
+  switch (operation) {
+    case 'load':
+      return 'Non è stato possibile caricare le task. Riprova più tardi.'
+    case 'create':
+      return 'Non è stato possibile creare la task. Riprova più tardi.'
+    case 'update':
+      return 'Non è stato possibile aggiornare la task. Riprova più tardi.'
+  }
 }
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([])
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [createError, setCreateError] = useState<string | null>(null)
+  const [isUpdating, setIsUpdating] = useState(false)
+  const [updateError, setUpdateError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const tasksRequestRef = useRef<Promise<Task[]> | null>(null)
   const isCreatingRef = useRef(false)
+  const isUpdatingRef = useRef(false)
 
   useEffect(() => {
     let isActive = true
@@ -92,6 +102,34 @@ function App() {
     }
   }
 
+  async function handleUpdateTask(
+    taskRequest: TaskRequest,
+  ): Promise<boolean> {
+    if (isUpdatingRef.current || selectedTask === null) {
+      return false
+    }
+
+    isUpdatingRef.current = true
+    setIsUpdating(true)
+    setUpdateError(null)
+
+    try {
+      const updatedTask = await updateTask(selectedTask.id, taskRequest)
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === selectedTask.id ? updatedTask : task,
+        ),
+      )
+      return true
+    } catch (error: unknown) {
+      setUpdateError(getTaskErrorMessage(error, 'update'))
+      return false
+    } finally {
+      isUpdatingRef.current = false
+      setIsUpdating(false)
+    }
+  }
+
   return (
     <AppLayout title="Dashboard">
       <p>Frontend React inizializzato.</p>
@@ -104,7 +142,21 @@ function App() {
         tasks={tasks}
         isLoading={isLoading}
         errorMessage={loadError}
+        onEdit={(task) => {
+          setUpdateError(null)
+          setSelectedTask(task)
+        }}
       />
+      {selectedTask !== null && (
+        <TaskEditDialog
+          key={selectedTask.id}
+          task={selectedTask}
+          isUpdating={isUpdating}
+          errorMessage={updateError}
+          onUpdate={handleUpdateTask}
+          onClose={() => setSelectedTask(null)}
+        />
+      )}
       <section
         aria-labelledby="theme-preferences-heading"
         style={{ display: 'grid', gap: 'var(--space-3)' }}
