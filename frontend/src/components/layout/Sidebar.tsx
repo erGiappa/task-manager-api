@@ -38,9 +38,35 @@ export function Sidebar({
       onTransitionEnd={handleTransitionFinish}
     >
       <div className="app-sidebar__heading">
-        <h2 id={titleId} className="app-sidebar__identity">
-          Task Manager
-        </h2>
+        <div className="app-sidebar__brand">
+          <svg
+            className="app-sidebar__brand-symbol"
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect
+              className="app-sidebar__brand-symbol-background"
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="8"
+            />
+            <path
+              className="app-sidebar__brand-symbol-mark"
+              d="m6 9 2 2 3-3m3 2h11m-19 6 2 2 3-3m3 2h11m-19 6 2 2 3-3m3 2h11"
+            />
+          </svg>
+          <div className="app-sidebar__brand-copy">
+            <h2 id={titleId} className="app-sidebar__identity">
+              Task Manager
+            </h2>
+            <p className="app-sidebar__tagline">
+              Organizza le tue attività
+            </p>
+          </div>
+        </div>
         <button
           className="app-sidebar__close"
           type="button"

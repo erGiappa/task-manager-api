@@ -17,6 +17,14 @@
   display: none;
 }
 
+@media (min-width: 768px) {
+  .app-layout {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--color-background);
+  }
+}
+
 @media (max-width: 767px) {
   .app-layout {
     display: block;

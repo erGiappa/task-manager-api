@@ -42,6 +42,11 @@
   cursor: pointer;
 }
 
+.app-sidebar__brand-symbol,
+.app-sidebar__tagline {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .app-sidebar {
     position: fixed;
@@ -71,10 +76,73 @@
   .app-sidebar__close {
     display: inline-flex;
   }
+
+  .app-sidebar__brand {
+    display: contents;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app-sidebar {
     transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-sidebar {
+    box-sizing: border-box;
+    min-height: calc(100dvh - var(--space-8));
+    margin: var(--space-4);
+    border: var(--border-width-thin) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .app-sidebar__heading {
+    padding-bottom: var(--space-4);
+    border-bottom: var(--border-width-thin) solid var(--color-border);
+  }
+
+  .app-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .app-sidebar__brand-symbol {
+    display: block;
+    flex: 0 0 var(--space-8);
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+  }
+
+  .app-sidebar__brand-symbol-background {
+    fill: var(--color-primary);
+  }
+
+  .app-sidebar__brand-symbol-mark {
+    fill: none;
+    stroke: var(--color-surface);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--border-width-medium);
+  }
+
+  .app-sidebar__brand-copy {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .app-sidebar__tagline {
+    display: block;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
   }
 }
