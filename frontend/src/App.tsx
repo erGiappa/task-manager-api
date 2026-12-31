@@ -12,7 +12,6 @@ import {
 } from './services/api/taskService'
 import type { Task, TaskRequest } from './types/task'
 import type { TaskCounts, TaskFilter } from './types/taskFilter'
-import { ThemeSelector } from './components/theme/ThemeSelector'
 
 function getTaskErrorMessage(
   error: unknown,
@@ -229,13 +228,6 @@ function App() {
           onClose={() => setTaskToDelete(null)}
         />
       )}
-      <section
-        aria-labelledby="theme-preferences-heading"
-        style={{ display: 'grid', gap: 'var(--space-3)' }}
-      >
-        <h2 id="theme-preferences-heading">Preferenze del tema</h2>
-        <ThemeSelector />
-      </section>
     </AppLayout>
   )
 }

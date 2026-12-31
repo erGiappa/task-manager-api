@@ -1,0 +1,94 @@
+.theme-selector {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.theme-selector__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  padding: var(--space-2);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.theme-selector__trigger:hover {
+  background-color: var(--color-background);
+}
+
+.theme-selector__icon {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.theme-selector__panel {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  width: max-content;
+  min-width: 180px;
+  max-width: calc(100vw - var(--space-8));
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-primary);
+}
+
+.theme-selector__panel[hidden] {
+  display: none;
+}
+
+.theme-selector__options {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-selector__legend {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.theme-selector__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.theme-selector__option:hover,
+.theme-selector__option--selected {
+  background-color: var(--color-background);
+}
+
+.theme-selector__option--selected {
+  font-weight: var(--font-weight-medium);
+}
+
+.theme-selector__option input {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.theme-selector__option:focus-within {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

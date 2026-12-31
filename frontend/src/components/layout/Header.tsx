@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { ThemeSelector } from '../theme/ThemeSelector'
 import './Header.css'
 
 interface HeaderProps {
@@ -34,6 +35,7 @@ export function Header({
         </span>
       </button>
       <h1 className="app-header__title">{title}</h1>
+      <ThemeSelector />
     </header>
   )
 }
