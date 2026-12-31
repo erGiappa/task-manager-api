@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import type { TaskCounts, TaskFilter } from '../../types/taskFilter'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 import './AppLayout.css'
@@ -13,6 +14,9 @@ import './AppLayout.css'
 type AppLayoutProps = {
   title: string
   children: ReactNode
+  activeFilter: TaskFilter
+  taskCounts: TaskCounts
+  onFilterChange: (filter: TaskFilter) => void
 }
 
 type DrawerState = 'closed' | 'open' | 'closing'
@@ -75,7 +79,13 @@ function focusFirstElement(container: HTMLElement) {
   }
 }
 
-export function AppLayout({ title, children }: AppLayoutProps) {
+export function AppLayout({
+  title,
+  children,
+  activeFilter,
+  taskCounts,
+  onFilterChange,
+}: AppLayoutProps) {
   const [drawerState, setDrawerState] = useState<DrawerState>('closed')
   const isDrawerOpen = drawerState !== 'closed'
   const isDrawerClosing = drawerState === 'closing'
@@ -225,6 +235,9 @@ export function AppLayout({ title, children }: AppLayoutProps) {
         isClosing={isDrawerClosing}
         onClose={closeDrawer}
         onCloseTransitionComplete={finishDrawerClose}
+        activeFilter={activeFilter}
+        taskCounts={taskCounts}
+        onFilterChange={onFilterChange}
       />
       {isDrawerOpen && (
         <div

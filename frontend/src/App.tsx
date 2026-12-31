@@ -11,6 +11,7 @@ import {
   updateTask,
 } from './services/api/taskService'
 import type { Task, TaskRequest } from './types/task'
+import type { TaskCounts, TaskFilter } from './types/taskFilter'
 import { ThemeSelector } from './components/theme/ThemeSelector'
 
 function getTaskErrorMessage(
@@ -35,6 +36,7 @@ function getTaskErrorMessage(
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([])
+  const [activeFilter, setActiveFilter] = useState<TaskFilter>('all')
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -49,6 +51,19 @@ function App() {
   const isCreatingRef = useRef(false)
   const isUpdatingRef = useRef(false)
   const isDeletingRef = useRef(false)
+  const taskCounts: TaskCounts = {
+    all: tasks.length,
+    pending: tasks.filter((task) => task.completed === false).length,
+    completed: tasks.filter((task) => task.completed === true).length,
+  }
+  const visibleTasks =
+    activeFilter === 'all'
+      ? tasks
+      : tasks.filter((task) =>
+          activeFilter === 'pending'
+            ? task.completed === false
+            : task.completed === true,
+        )
 
   useEffect(() => {
     let isActive = true
@@ -172,7 +187,12 @@ function App() {
   }
 
   return (
-    <AppLayout title="Dashboard">
+    <AppLayout
+      title="Dashboard"
+      activeFilter={activeFilter}
+      taskCounts={taskCounts}
+      onFilterChange={setActiveFilter}
+    >
       <p>Frontend React inizializzato.</p>
       <TaskForm
         isCreating={isCreating}
@@ -180,7 +200,7 @@ function App() {
         onCreate={handleCreateTask}
       />
       <TaskList
-        tasks={tasks}
+        tasks={visibleTasks}
         isLoading={isLoading}
         errorMessage={loadError}
         onEdit={(task) => {

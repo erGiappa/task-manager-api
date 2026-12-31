@@ -1,4 +1,5 @@
 import type { TransitionEvent } from 'react'
+import type { TaskCounts, TaskFilter } from '../../types/taskFilter'
 import './Sidebar.css'
 
 interface SidebarProps {
@@ -7,6 +8,9 @@ interface SidebarProps {
   isClosing: boolean
   onClose: () => void
   onCloseTransitionComplete: () => void
+  activeFilter: TaskFilter
+  taskCounts: TaskCounts
+  onFilterChange: (filter: TaskFilter) => void
 }
 
 export function Sidebar({
@@ -15,8 +19,28 @@ export function Sidebar({
   isClosing,
   onClose,
   onCloseTransitionComplete,
+  activeFilter,
+  taskCounts,
+  onFilterChange,
 }: SidebarProps) {
   const titleId = `${id}-title`
+  const navigationItems: {
+    filter: TaskFilter
+    label: string
+    count: number
+  }[] = [
+    { filter: 'all', label: 'Tutte le attività', count: taskCounts.all },
+    {
+      filter: 'pending',
+      label: 'Da completare',
+      count: taskCounts.pending,
+    },
+    {
+      filter: 'completed',
+      label: 'Completate',
+      count: taskCounts.completed,
+    },
+  ]
 
   function handleTransitionFinish(event: TransitionEvent<HTMLElement>) {
     if (
@@ -76,12 +100,62 @@ export function Sidebar({
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <nav aria-label="Navigazione principale">
-        <p className="app-sidebar__placeholder">
-          La navigazione delle attività sarà aggiunta quando la pagina sarà
-          disponibile.
-        </p>
-      </nav>
+      <div
+        className="app-sidebar__navigation"
+        role="group"
+        aria-label="Filtra attività"
+      >
+        <ul className="app-sidebar__navigation-list">
+          {navigationItems.map(({ filter, label, count }) => (
+            <li key={filter}>
+              <button
+                className="app-sidebar__navigation-button"
+                type="button"
+                aria-pressed={activeFilter === filter}
+                onClick={() => {
+                  onFilterChange(filter)
+                  if (isOpen) {
+                    onClose()
+                  }
+                }}
+              >
+                <svg
+                  className="app-sidebar__navigation-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  {filter === 'all' && (
+                    <>
+                      <path d="M9 6h11M9 12h11M9 18h11" />
+                      <path d="m3 6 1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2" />
+                    </>
+                  )}
+                  {filter === 'pending' && (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </>
+                  )}
+                  {filter === 'completed' && (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8 12 2.5 2.5L16 9" />
+                    </>
+                  )}
+                </svg>
+                <span className="app-sidebar__navigation-label">{label}</span>
+                <span className="app-sidebar__navigation-count">{count}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </aside>
   )
 }
