@@ -4,12 +4,14 @@ import { TaskForm } from './components/tasks/TaskForm'
 import { TaskEditDialog } from './components/tasks/TaskEditDialog'
 import { TaskDeleteDialog } from './components/tasks/TaskDeleteDialog'
 import { TaskList } from './components/tasks/TaskList'
+import { DashboardStats } from './components/dashboard/DashboardStats'
 import {
   createTask,
   deleteTask,
   getTasks,
   updateTask,
 } from './services/api/taskService'
+import { calculateTaskStats } from './lib/tasks/taskStats'
 import type { Task, TaskRequest } from './types/task'
 import type { TaskCounts, TaskFilter } from './types/taskFilter'
 
@@ -50,10 +52,11 @@ function App() {
   const isCreatingRef = useRef(false)
   const isUpdatingRef = useRef(false)
   const isDeletingRef = useRef(false)
+  const taskStats = calculateTaskStats(tasks)
   const taskCounts: TaskCounts = {
-    all: tasks.length,
-    pending: tasks.filter((task) => task.completed === false).length,
-    completed: tasks.filter((task) => task.completed === true).length,
+    all: taskStats.total,
+    pending: taskStats.pending,
+    completed: taskStats.completed,
   }
   const visibleTasks =
     activeFilter === 'all'
@@ -192,7 +195,12 @@ function App() {
       taskCounts={taskCounts}
       onFilterChange={setActiveFilter}
     >
-      <p>Frontend React inizializzato.</p>
+      <DashboardStats
+        stats={taskStats}
+        status={
+          isLoading ? 'loading' : loadError === null ? 'ready' : 'error'
+        }
+      />
       <TaskForm
         isCreating={isCreating}
         errorMessage={createError}
@@ -200,6 +208,8 @@ function App() {
       />
       <TaskList
         tasks={visibleTasks}
+        title="Attività"
+        maxItems={3}
         isLoading={isLoading}
         errorMessage={loadError}
         onEdit={(task) => {

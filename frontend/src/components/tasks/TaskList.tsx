@@ -4,6 +4,8 @@ import './TaskList.css'
 
 type TaskListProps = {
   tasks: Task[]
+  title?: string
+  maxItems?: number
   isLoading: boolean
   errorMessage: string | null
   onEdit: (task: Task) => void
@@ -12,12 +14,18 @@ type TaskListProps = {
 
 export function TaskList({
   tasks,
+  title = 'Le tue task',
+  maxItems,
   isLoading,
   errorMessage,
   onEdit,
   onDelete,
 }: TaskListProps) {
   const headingId = useId()
+  const displayedTasks =
+    maxItems === undefined
+      ? tasks
+      : tasks.slice(0, Math.max(0, maxItems))
 
   return (
     <section
@@ -27,7 +35,7 @@ export function TaskList({
       tabIndex={-1}
     >
       <h2 id={headingId} className="task-list__heading">
-        Le tue task
+        {title}
       </h2>
 
       {isLoading && (
@@ -40,14 +48,14 @@ export function TaskList({
           {errorMessage}
         </p>
       )}
-      {!isLoading && errorMessage === null && tasks.length === 0 && (
+      {!isLoading && errorMessage === null && displayedTasks.length === 0 && (
         <p className="task-list__state" role="status">
           Non ci sono task da visualizzare.
         </p>
       )}
-      {tasks.length > 0 && (
+      {displayedTasks.length > 0 && (
         <ul className="task-list__items">
-          {tasks.map((task) => (
+          {displayedTasks.map((task) => (
             <li key={task.id} className="task-list__item">
               <article className="task-card">
                 <h3 className="task-card__title">{task.title}</h3>
